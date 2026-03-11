@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Infrastructure & Security Mastery</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #0f1520;
+  --bg3: #141c2b;
+  --border: #1a2438;
+  --text: #c9d1d9;
+  --dim: #5a6a7d;
+  --bright: #e6edf3;
+  --green: #40c463;
+  --green-bg: rgba(64,196,99,0.08);
+  --blue: #58a6ff;
+  --blue-bg: rgba(88,166,255,0.08);
+  --orange: #f0883e;
+  --orange-bg: rgba(240,136,62,0.08);
+  --purple: #bc8cff;
+  --purple-bg: rgba(188,140,255,0.08);
+  --red: #ff7b72;
+  --red-bg: rgba(255,123,114,0.08);
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --serif: 'Instrument Serif', serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;overflow-x:hidden}
+::selection{background:var(--green);color:var(--bg)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(64,196,99,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(64,196,99,0.02) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:0}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+
+/* HERO */
+.hero{padding:90px 0 70px;text-align:center;position:relative}
+.hero::before{content:'';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(64,196,99,0.06) 0%,transparent 70%);pointer-events:none}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--green);border:1px solid rgba(64,196,99,0.2);padding:5px 14px;margin-bottom:28px;animation:fadeUp .6s ease}
+.tag::before{content:'> ';opacity:.4}
+h1{font-family:var(--serif);font-size:clamp(38px,6vw,62px);font-weight:400;color:var(--bright);line-height:1.1;margin-bottom:18px;animation:fadeUp .8s ease}
+h1 em{font-style:italic;background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:17px;color:var(--dim);max-width:560px;margin:0 auto 36px;animation:fadeUp 1s ease}
+.stats{display:flex;justify-content:center;gap:44px;animation:fadeUp 1.2s ease}
+.stat-n{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--green)}
+.stat-l{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(10,14,23,0.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);margin-bottom:56px}
+.nav-inner{display:flex;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:14px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:.3s;white-space:nowrap}
+.nav-btn:hover{color:var(--text);background:rgba(255,255,255,0.02)}
+.nav-btn.on{color:var(--bright);border-bottom-color:var(--green)}
+
+/* SECTIONS */
+.sec{margin-bottom:80px;scroll-margin-top:68px}
+.sec-tag{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:10px}
+.sec-title{font-family:var(--serif);font-size:30px;color:var(--bright);margin-bottom:6px}
+.sec-desc{color:var(--dim);margin-bottom:28px;max-width:660px}
+
+/* PRIORITY TABLE */
+.tbl{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--border)}
+.trow{display:grid;grid-template-columns:44px 1fr 1.8fr 90px;background:var(--bg2);transition:.2s}
+.trow:hover{background:var(--bg3)}
+.trow.hd{background:rgba(64,196,99,0.04)}
+.trow.hd .tc{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);font-weight:600}
+.tc{padding:12px 16px;display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--border)}
+.trow:last-child .tc{border-bottom:none}
+.tn{font-family:var(--mono);font-weight:700;color:var(--green);font-size:13px}
+.tw{font-weight:500;color:var(--bright);font-size:14px}
+.ty{color:var(--dim);font-size:13px}
+.tt{font-family:var(--mono);font-size:11px;color:var(--dim)}
+
+/* PHASE */
+.ph{margin-bottom:90px;scroll-margin-top:68px}
+.ph-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ph-badge{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:1px;padding:3px 10px;border-radius:4px;flex-shrink:0}
+.ph-time{font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:auto}
+.ph-title{font-family:var(--serif);font-size:34px;color:var(--bright);margin-bottom:6px}
+.ph-desc{color:var(--dim);margin-bottom:36px;max-width:700px}
+
+/* CARDS */
+.card{border:1px solid var(--border);border-radius:8px;background:var(--bg2);margin-bottom:16px;overflow:hidden;transition:.3s}
+.card:hover{border-color:rgba(255,255,255,0.08)}
+.card-h{padding:18px 22px;cursor:pointer;display:flex;align-items:center;gap:12px;-webkit-user-select:none;user-select:none}
+.card-h:hover{background:rgba(255,255,255,0.01)}
+.card-ico{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.card-name{font-family:var(--sans);font-size:16px;font-weight:600;color:var(--bright)}
+.card-tog{margin-left:auto;font-family:var(--mono);font-size:18px;color:var(--dim);transition:.3s;width:20px;text-align:center}
+.card-tog.open{transform:rotate(45deg)}
+.card-b{padding:0 22px 22px;display:none;border-top:1px solid var(--border)}
+.card-b.open{display:block;padding-top:18px}
+.card-b h4{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin:20px 0 8px}
+.card-b h4:first-child{margin-top:0}
+.card-b p{color:var(--text);margin-bottom:10px;line-height:1.8;font-size:14px}
+.card-b p strong{color:var(--bright)}
+.card-b p em{color:var(--dim);font-style:italic}
+
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.t{font-family:var(--mono);font-size:10px;padding:3px 9px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:3px;color:var(--dim)}
+
+.res{display:flex;gap:9px;padding:9px 12px;margin-bottom:5px;background:rgba(255,255,255,0.015);border-radius:5px;border-left:2px solid var(--blue);font-size:13px}
+.res.free{border-left-color:var(--green)}
+.res.web{border-left-color:var(--orange)}
+.res-type{font-family:var(--mono);font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:2px 5px;border-radius:2px;flex-shrink:0;align-self:flex-start;margin-top:2px}
+.res-type.book{background:rgba(88,166,255,0.08);color:var(--blue)}
+.res-type.free{background:rgba(64,196,99,0.08);color:var(--green)}
+.res-type.web{background:rgba(240,136,62,0.08);color:var(--orange)}
+.res-t{color:var(--text)}
+.res-t strong{color:var(--bright)}
+
+.cmd{font-family:var(--mono);font-size:11px;background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:5px;padding:12px 14px;margin:8px 0;color:var(--green);overflow-x:auto;line-height:2;white-space:pre}
+.cmd .c{color:var(--dim)}
+
+/* TOOLS */
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.tool-cat{border:1px solid var(--border);border-radius:7px;background:var(--bg2);padding:16px}
+.tool-cat-n{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.tool-list{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:3px;background:rgba(255,255,255,0.03);color:var(--text);border:1px solid var(--border)}
+
+/* MINDSET */
+.mind{margin-bottom:90px;padding:40px;border:1px solid var(--border);border-radius:10px;background:var(--bg2);position:relative;overflow:hidden}
+.mind::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue),var(--orange),var(--purple),var(--red))}
+.mind-q{font-family:var(--serif);font-size:26px;color:var(--bright);line-height:1.4;margin-bottom:18px}
+.mind-b{color:var(--dim);line-height:1.9;max-width:700px;font-size:14px}
+.mind-b strong{color:var(--green)}
+
+.footer{padding:36px 0;border-top:1px solid var(--border);text-align:center;font-family:var(--mono);font-size:11px;color:var(--dim);margin-bottom:36px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fi{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}.fi.v{opacity:1;transform:translateY(0)}
+
+@media(max-width:700px){
+  .hero{padding:60px 0 50px}
+  .stats{gap:20px}
+  .trow{grid-template-columns:36px 1fr 80px}
+  .trow .tc:nth-child(3){display:none}
+  .mind{padding:24px}
+  .tools-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+<div class="wrap">
+  <div class="tag">learning roadmap</div>
+  <h1>Web Infrastructure<br>& <em>Security Mastery</em></h1>
+  <p class="hero-sub">From DNS resolution to DevTools forensics — a structured path to understanding the full stack of how the web actually works.</p>
+  <div class="stats">
+    <div><div class="stat-n">5</div><div class="stat-l">Phases</div></div>
+    <div><div class="stat-n">12–16</div><div class="stat-l">Months</div></div>
+    <div><div class="stat-n">15+</div><div class="stat-l">Topics</div></div>
+  </div>
+</div>
+</section>
+
+<nav class="nav">
+<div class="wrap">
+  <div class="nav-inner">
+    <button class="nav-btn on" onclick="go('priority')">Start Here</button>
+    <button class="nav-btn" onclick="go('p1')">01 · Networking</button>
+    <button class="nav-btn" onclick="go('p2')">02 · Architecture</button>
+    <button class="nav-btn" onclick="go('p3')">03 · Security</button>
+    <button class="nav-btn" onclick="go('p4')">04 · Infrastructure</button>
+    <button class="nav-btn" onclick="go('p5')">05 · Advanced</button>
+    <button class="nav-btn" onclick="go('tools')">Tools</button>
+  </div>
+</div>
+</nav>
+
+<div class="wrap">
+
+<!-- PRIORITY -->
+<section class="sec fi" id="priority">
+<div class="sec-tag">Fastest Path</div>
+<div class="sec-title">Recommended Learning Order</div>
+<div class="sec-desc">If you want the fastest practical results, follow this sequence. Each step builds on the previous.</div>
+<div class="tbl">
+  <div class="trow hd"><div class="tc">#</div><div class="tc">What</div><div class="tc">Why</div><div class="tc">Time</div></div>
+  <div class="trow"><div class="tc"><span class="tn">01</span></div><div class="tc"><span class="tw">PortSwigger Web Security Academy</span></div><div class="tc"><span class="ty">Teaches HTTP, security, and DevTools simultaneously through hands-on labs</span></div><div class="tc"><span class="tt">2–3 mo</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">02</span></div><div class="tc"><span class="tw">VPS + domain + nginx + TLS</span></div><div class="tc"><span class="ty">Forces you to learn DNS, TLS, Linux, and web servers by doing</span></div><div class="tc"><span class="tt">1 week</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">03</span></div><div class="tc"><span class="tw">High Performance Browser Networking</span></div><div class="tc"><span class="ty">Fills in the theory behind everything you just did</span></div><div class="tc"><span class="tt">2–3 wk</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">04</span></div><div class="tc"><span class="tw">Wireshark + tcpdump</span></div><div class="tc"><span class="ty">See actual packets, develop instinct for "normal"</span></div><div class="tc"><span class="tt">Ongoing</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">05</span></div><div class="tc"><span class="tw">Designing Data-Intensive Applications</span></div><div class="tc"><span class="ty">Understand how real systems are architected</span></div><div class="tc"><span class="tt">1–2 mo</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">06</span></div><div class="tc"><span class="tw">Systems Performance — Brendan Gregg</span></div><div class="tc"><span class="ty">The Andres Freund skill — noticing anomalies</span></div><div class="tc"><span class="tt">2–3 mo</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">07</span></div><div class="tc"><span class="tw">Docker + cloud deployment</span></div><div class="tc"><span class="ty">Modern infrastructure skills</span></div><div class="tc"><span class="tt">1 mo</span></div></div>
+  <div class="trow"><div class="tc"><span class="tn">08</span></div><div class="tc"><span class="tw">CTFs and bug bounties</span></div><div class="tc"><span class="ty">Apply everything in realistic scenarios</span></div><div class="tc"><span class="tt">Ongoing</span></div></div>
+</div>
+</section>
+
+<!-- PHASE 1 -->
+<section class="ph fi" id="p1">
+<div class="ph-head">
+  <span class="ph-badge" style="background:var(--green-bg);color:var(--green);border:1px solid rgba(64,196,99,0.15)">PHASE 1</span>
+  <span class="ph-time">2–3 months</span>
+</div>
+<h2 class="ph-title">Networking Foundations</h2>
+<p class="ph-desc">Understand what happens between typing a URL and seeing a page. Everything else builds on this.</p>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--green-bg);color:var(--green)">&#9889;</div>
+  <span class="card-name">OSI & TCP/IP Models</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--green)">Core Concepts</h4>
+  <div class="tags"><span class="t">Packets & Frames</span><span class="t">Encapsulation</span><span class="t">Ports & Sockets</span><span class="t">IP Addressing</span><span class="t">IPv4/IPv6</span><span class="t">Subnets</span><span class="t">NAT</span><span class="t">Routing Tables</span></div>
+  <h4 style="color:var(--green)">Resources</h4>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"Computer Networking: A Top-Down Approach"</strong> by Kurose & Ross — the standard textbook, very readable</span></div>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"Beej's Guide to Network Programming"</strong> — learn by writing socket code</span></div>
+  <h4 style="color:var(--green)">Hands-On</h4>
+  <div class="cmd"><span class="c"># Understand your machine's network config</span>
+ip addr
+ip route
+ss -tlnp
+
+<span class="c"># Write a TCP client/server in Python (socket module)</span>
+<span class="c"># Use Wireshark to capture and trace a full HTTP lifecycle</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--green-bg);color:var(--green)">&#127760;</div>
+  <span class="card-name">DNS Deep Dive</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>Your friend fixing your internet by changing DNS to 1.1.1.1 — you should understand exactly <em>why</em> that works.</p>
+  <h4 style="color:var(--green)">Core Concepts</h4>
+  <div class="tags"><span class="t">Recursive vs Authoritative</span><span class="t">A / AAAA / CNAME</span><span class="t">MX / NS / TXT / SOA</span><span class="t">TTL</span><span class="t">DNS Caching Layers</span><span class="t">DNSSEC</span><span class="t">DoH / DoT</span></div>
+  <h4 style="color:var(--green)">Resources</h4>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"DNS and BIND"</strong> by Cricket Liu — the definitive reference</span></div>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>Cloudflare Learning Center</strong> — DNS articles, excellent quality</span></div>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>Julia Evans' zines on DNS</strong> — visual, fast to absorb</span></div>
+  <h4 style="color:var(--green)">Hands-On</h4>
+  <div class="cmd"><span class="c"># Watch full DNS resolution from root servers</span>
+dig mckesson.com +trace
+
+<span class="c"># Compare resolvers</span>
+dig @1.1.1.1 example.com
+dig @8.8.8.8 example.com
+
+<span class="c"># Buy a cheap domain, configure A, CNAME, MX, TXT</span>
+<span class="c"># Set up Pi-hole for DNS-level filtering</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--green-bg);color:var(--green)">&#128274;</div>
+  <span class="card-name">HTTP/HTTPS & TLS</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>The protocol you'll work with most. Know it cold.</p>
+  <h4 style="color:var(--green)">Core Concepts</h4>
+  <div class="tags"><span class="t">HTTP/1.1 vs 2 vs 3</span><span class="t">QUIC</span><span class="t">Headers</span><span class="t">CORS</span><span class="t">Status Codes</span><span class="t">Cookies & Sessions</span><span class="t">TLS Handshake</span><span class="t">Certificates</span><span class="t">SNI</span></div>
+  <h4 style="color:var(--green)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"High Performance Browser Networking"</strong> by Ilya Grigorik — free at hpbn.co. The single best resource.</span></div>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"HTTP: The Definitive Guide"</strong> — O'Reilly, deep reference</span></div>
+  <h4 style="color:var(--green)">Hands-On</h4>
+  <div class="cmd"><span class="c"># Read every line — DNS, TCP, TLS, headers, body</span>
+curl -v https://any-site.com
+
+<span class="c"># Headers only</span>
+curl -I https://example.com
+
+<span class="c"># Inspect TLS certificates manually</span>
+openssl s_client -connect example.com:443
+
+<span class="c"># Use mitmproxy to intercept your own HTTPS</span>
+<span class="c"># Set up nginx + Let's Encrypt on a VPS</span></div>
+</div></div>
+</section>
+
+<!-- PHASE 2 -->
+<section class="ph fi" id="p2">
+<div class="ph-head">
+  <span class="ph-badge" style="background:var(--blue-bg);color:var(--blue);border:1px solid rgba(88,166,255,0.15)">PHASE 2</span>
+  <span class="ph-time">2–3 months</span>
+</div>
+<h2 class="ph-title">Web Architecture</h2>
+<p class="ph-desc">How web applications are actually built and deployed — from browser rendering to backend infrastructure.</p>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--blue-bg);color:var(--blue)">&#128421;</div>
+  <span class="card-name">How Browsers Work</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--blue)">Core Concepts</h4>
+  <div class="tags"><span class="t">Rendering Pipeline</span><span class="t">DOM / CSSOM</span><span class="t">V8 / Event Loop</span><span class="t">Connection Pooling</span><span class="t">Service Workers</span><span class="t">Cache Layers</span></div>
+  <h4 style="color:var(--blue)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"How Browsers Work"</strong> by Tali Garsiel (web.dev) — landmark article</span></div>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>Chrome DevTools docs</strong> — go through every single tab</span></div>
+  <h4 style="color:var(--blue)">DevTools Mastery</h4>
+  <p><strong>Network tab:</strong> Learn the Timing breakdown — DNS Lookup, Initial Connection, SSL, TTFB, Content Download. This is how you spot latency anomalies like Andres Freund did.</p>
+  <p><strong>Sources tab:</strong> Read minified JS, set breakpoints, trace API calls.</p>
+  <p><strong>Application tab:</strong> Inspect cookies, localStorage, service workers.</p>
+  <p><strong>Console:</strong> Run JS against live sites, query the DOM, inspect objects.</p>
+  <p><strong>Performance tab:</strong> Record page loads, read flame charts, find bottlenecks.</p>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--blue-bg);color:var(--blue)">&#127959;</div>
+  <span class="card-name">Web Server & Backend Architecture</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--blue)">Core Concepts</h4>
+  <div class="tags"><span class="t">Reverse Proxies</span><span class="t">Load Balancers</span><span class="t">CDNs</span><span class="t">App Servers</span><span class="t">Microservices</span><span class="t">API Gateways</span><span class="t">Rate Limiting</span><span class="t">Caching Layers</span></div>
+  <h4 style="color:var(--blue)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"The System Design Primer"</strong> on GitHub</span></div>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"Designing Data-Intensive Applications"</strong> by Martin Kleppmann — the bible</span></div>
+  <div class="res web"><span class="res-type web">WEB</span><span class="res-t"><strong>Cloudflare Blog</strong> — excellent real infrastructure engineering posts</span></div>
+  <h4 style="color:var(--blue)">Hands-On</h4>
+  <p>Set up a $5/mo VPS (DigitalOcean, Hetzner). Install nginx as reverse proxy to a Python app. Configure SSL + HTTP/2. Put Cloudflare in front. Intentionally break things and debug them.</p>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--blue-bg);color:var(--blue)">&#128273;</div>
+  <span class="card-name">APIs & Authentication</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--blue)">Core Concepts</h4>
+  <div class="tags"><span class="t">REST</span><span class="t">GraphQL</span><span class="t">WebSockets</span><span class="t">SSE</span><span class="t">OAuth 2.0 / OIDC</span><span class="t">JWT</span><span class="t">API Keys</span><span class="t">CORS</span></div>
+  <h4 style="color:var(--blue)">The McKesson Problem</h4>
+  <p>That API key you spotted in the Network tab? The correct pattern is: <strong>client &rarr; your backend (holds API key) &rarr; third-party API</strong>. The key never reaches the browser. Build this with FastAPI.</p>
+  <h4 style="color:var(--blue)">Resources</h4>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"API Security in Action"</strong> by Neil Madden</span></div>
+</div></div>
+</section>
+
+<!-- PHASE 3 -->
+<section class="ph fi" id="p3">
+<div class="ph-head">
+  <span class="ph-badge" style="background:var(--orange-bg);color:var(--orange);border:1px solid rgba(240,136,62,0.15)">PHASE 3</span>
+  <span class="ph-time">3–4 months</span>
+</div>
+<h2 class="ph-title">Web Security</h2>
+<p class="ph-desc">Where the API key observation, Andres Freund's instinct, and the Jia Tan analysis all converge.</p>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--orange-bg);color:var(--orange)">&#127919;</div>
+  <span class="card-name">OWASP Top 10 & Web Vulnerabilities</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--orange)">Core Concepts</h4>
+  <div class="tags"><span class="t">SQL Injection</span><span class="t">XSS</span><span class="t">CSRF</span><span class="t">SSRF</span><span class="t">Broken Auth</span><span class="t">Sensitive Data Exposure</span><span class="t">Access Control</span><span class="t">Insecure Deserialization</span></div>
+  <h4 style="color:var(--orange)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>PortSwigger Web Security Academy</strong> — THE single best resource. Labs for every vulnerability. Use Burp Suite alongside.</span></div>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"The Web Application Hacker's Handbook"</strong> by Stuttard & Pinto</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--orange-bg);color:var(--orange)">&#128737;</div>
+  <span class="card-name">Network Security</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--orange)">Core Concepts</h4>
+  <div class="tags"><span class="t">Firewalls</span><span class="t">iptables / nftables</span><span class="t">VPNs</span><span class="t">SSH Tunneling</span><span class="t">Port Scanning</span><span class="t">IDS/IPS</span><span class="t">DDoS Mitigation</span></div>
+  <h4 style="color:var(--orange)">Hands-On</h4>
+  <div class="cmd"><span class="c"># Scan your own servers</span>
+nmap -sV your-server-ip
+
+<span class="c"># Capture and analyze packets</span>
+tcpdump -i eth0 -w capture.pcap
+
+<span class="c"># Configure firewall</span>
+ufw allow 22/tcp
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw enable
+
+<span class="c"># Set up fail2ban for SSH brute force protection</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--orange-bg);color:var(--orange)">&#128272;</div>
+  <span class="card-name">Cryptography Fundamentals</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>Not to become a cryptographer — but to understand what you're looking at in TLS, JWT, and password hashing.</p>
+  <h4 style="color:var(--orange)">Core Concepts</h4>
+  <div class="tags"><span class="t">Symmetric vs Asymmetric</span><span class="t">Hashing</span><span class="t">SHA-256 / bcrypt / argon2</span><span class="t">Digital Signatures</span><span class="t">Certificate Authorities</span><span class="t">Diffie-Hellman</span><span class="t">TLS 1.3</span></div>
+  <h4 style="color:var(--orange)">Resources</h4>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"Serious Cryptography"</strong> by Aumasson — practical, not overly mathematical</span></div>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"Crypto 101"</strong> — gentler intro, available online</span></div>
+</div></div>
+</section>
+
+<!-- PHASE 4 -->
+<section class="ph fi" id="p4">
+<div class="ph-head">
+  <span class="ph-badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid rgba(188,140,255,0.15)">PHASE 4</span>
+  <span class="ph-time">2–3 months</span>
+</div>
+<h2 class="ph-title">Infrastructure & Operations</h2>
+<p class="ph-desc">Linux, containers, and cloud — the environments where everything runs.</p>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--purple-bg);color:var(--purple)">&#128039;</div>
+  <span class="card-name">Linux Systems Administration</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--purple)">Core Concepts</h4>
+  <div class="tags"><span class="t">Process Management</span><span class="t">systemd</span><span class="t">File Permissions</span><span class="t">Logging</span><span class="t">SSH Config</span><span class="t">cron</span><span class="t">Package Management</span></div>
+  <h4 style="color:var(--purple)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>"The Linux Command Line"</strong> by William Shotts — free online</span></div>
+  <p>Use Linux as your daily driver or do all dev in WSL/VM. Manage your VPS entirely via SSH — no control panels.</p>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--purple-bg);color:var(--purple)">&#128230;</div>
+  <span class="card-name">Containers & Cloud</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <h4 style="color:var(--purple)">Core Concepts</h4>
+  <div class="tags"><span class="t">Docker</span><span class="t">Docker Compose</span><span class="t">Container Security</span><span class="t">Kubernetes Basics</span><span class="t">AWS/GCP Core</span><span class="t">VPC</span><span class="t">IAM</span><span class="t">Terraform</span></div>
+  <h4 style="color:var(--purple)">Hands-On</h4>
+  <p>Containerize your Python apps. Deploy multi-container with Docker Compose (app + DB + nginx). Set up k3s. Reproduce your VPS in AWS using Terraform. Configure a VPC from scratch.</p>
+  <h4 style="color:var(--purple)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>Docker official docs</strong> — best in class</span></div>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"Kubernetes Up & Running"</strong> by Hightower, Burns, Beda</span></div>
+</div></div>
+</section>
+
+<!-- PHASE 5 -->
+<section class="ph fi" id="p5">
+<div class="ph-head">
+  <span class="ph-badge" style="background:var(--red-bg);color:var(--red);border:1px solid rgba(255,123,114,0.15)">PHASE 5</span>
+  <span class="ph-time">Ongoing</span>
+</div>
+<h2 class="ph-title">Advanced & Specialization</h2>
+<p class="ph-desc">Performance engineering, supply chain security, and real-world practice.</p>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--red-bg);color:var(--red)">&#128200;</div>
+  <span class="card-name">Performance Engineering</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>The Andres Freund skill — noticing when 500ms shouldn't be 500ms.</p>
+  <h4 style="color:var(--red)">Resources</h4>
+  <div class="res"><span class="res-type book">BOOK</span><span class="res-t"><strong>"Systems Performance"</strong> by Brendan Gregg — the definitive book</span></div>
+  <div class="res web"><span class="res-type web">WEB</span><span class="res-t"><strong>Brendan Gregg's blog & talks</strong> — flame graphs and BPF</span></div>
+  <h4 style="color:var(--red)">Hands-On</h4>
+  <div class="cmd"><span class="c"># Trace syscalls</span>
+strace -f -e trace=network curl https://example.com
+ltrace ./your-program
+perf record -g ./your-program
+
+<span class="c"># Real-time monitoring</span>
+htop
+iotop
+nethogs
+
+<span class="c"># Establish baselines — you can't spot anomalies</span>
+<span class="c"># without knowing what "normal" looks like</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--red-bg);color:var(--red)">&#128279;</div>
+  <span class="card-name">Supply Chain Security</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>The Jia Tan dimension — understanding how software gets from source to production.</p>
+  <h4 style="color:var(--red)">Core Concepts</h4>
+  <div class="tags"><span class="t">Build Pipelines</span><span class="t">Reproducible Builds</span><span class="t">Code Signing</span><span class="t">SBOM</span><span class="t">Container Scanning</span><span class="t">Dependency Confusion</span></div>
+  <h4 style="color:var(--red)">Resources</h4>
+  <div class="res free"><span class="res-type free">FREE</span><span class="res-t"><strong>SLSA framework</strong> (slsa.dev) and <strong>Sigstore</strong></span></div>
+  <div class="res web"><span class="res-type web">WEB</span><span class="res-t">Full <strong>XZ backdoor post-mortems</strong> by Gynvael Coldwind & Evan Boehs</span></div>
+</div></div>
+
+<div class="card"><div class="card-h" onclick="tog(this)">
+  <div class="card-ico" style="background:var(--red-bg);color:var(--red)">&#127988;</div>
+  <span class="card-name">Bug Bounty & CTFs</span>
+  <span class="card-tog">+</span>
+</div><div class="card-b">
+  <p>Apply everything in realistic scenarios — legally.</p>
+  <h4 style="color:var(--red)">Platforms</h4>
+  <div class="tags"><span class="t">HackerOne</span><span class="t">Bugcrowd</span><span class="t">PicoCTF (beginner)</span><span class="t">Hack The Box</span><span class="t">TryHackMe</span><span class="t">OverTheWire</span></div>
+</div></div>
+</section>
+
+<!-- TOOLS -->
+<section class="sec fi" id="tools">
+<div class="sec-tag">Essential</div>
+<div class="sec-title">Tool Belt</div>
+<div class="sec-desc">Learn these well enough that they're second nature.</div>
+<div class="tools-grid">
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--green)">Networking</div><div class="tool-list"><span class="chip">curl</span><span class="chip">dig</span><span class="chip">nslookup</span><span class="chip">ping</span><span class="chip">traceroute</span><span class="chip">mtr</span><span class="chip">ss</span><span class="chip">ip</span></div></div>
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--blue)">Packet Analysis</div><div class="tool-list"><span class="chip">Wireshark</span><span class="chip">tcpdump</span><span class="chip">mitmproxy</span></div></div>
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--orange)">Web Security</div><div class="tool-list"><span class="chip">Burp Suite</span><span class="chip">nmap</span><span class="chip">ffuf</span><span class="chip">gobuster</span></div></div>
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--purple)">System Analysis</div><div class="tool-list"><span class="chip">strace</span><span class="chip">ltrace</span><span class="chip">perf</span><span class="chip">htop</span><span class="chip">lsof</span></div></div>
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--red)">Browser</div><div class="tool-list"><span class="chip">Network</span><span class="chip">Sources</span><span class="chip">Application</span><span class="chip">Performance</span><span class="chip">Security</span></div></div>
+  <div class="tool-cat"><div class="tool-cat-n" style="color:var(--blue)">HTTP Clients</div><div class="tool-list"><span class="chip">curl</span><span class="chip">httpie</span><span class="chip">Postman</span></div></div>
+</div>
+</section>
+
+<!-- MINDSET -->
+<section class="mind fi" id="mindset">
+<div class="sec-tag">The Mindset</div>
+<div class="mind-q">"They don't just use systems — they observe them."</div>
+<div class="mind-b">
+  <p>The common thread between Andres Freund noticing 500ms of latency, you spotting an API key in the Network tab, and Jia Tan's deep understanding of build systems is the same thing.</p>
+  <br>
+  <p>Build the habit of asking <strong>"why?"</strong> at every layer. Why is this request slow? Why is this header present? Why is this port open? Why is this key visible?</p>
+  <br>
+  <p>The tools and knowledge give you the vocabulary, but the habit of relentless curiosity is what makes someone exceptional.</p>
+</div>
+</section>
+
+<footer class="footer">Built for the curious. Go break things (on your own servers).</footer>
+
+</div>
+
+<script>
+function tog(h){const b=h.nextElementSibling,t=h.querySelector('.card-tog');b.classList.toggle('open');t.classList.toggle('open')}
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+
+const btns=document.querySelectorAll('.nav-btn');
+const ids=['priority','p1','p2','p3','p4','p5','tools'];
+window.addEventListener('scroll',()=>{
+  let c='';
+  ids.forEach(id=>{const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=100)c=id});
+  btns.forEach(b=>{b.classList.remove('on');const t=b.getAttribute('onclick')?.match(/'(.+)'/)?.[1];if(t===c)b.classList.add('on')});
+});
+
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('v')})},{threshold:0.06});
+document.querySelectorAll('.fi').forEach(e=>obs.observe(e));
+</script>
+</body>
+</html>
